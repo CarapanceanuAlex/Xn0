@@ -22,7 +22,7 @@ def checkForWinner(mark):
         if all(cell == mark for cell in row): 
             return True
         
-    for col in board:
+    for col in range(3):
         if all(board[row][col] == mark for row in range(3)):
             return True
     #diagonal top left > bot right
@@ -48,15 +48,65 @@ def makeMove(r, c, mark):
 
     if checkForWinner(mark):
         messagebox.showinfo("Game over",f"{mark} wins!")
-        root.quit
+        root.quit()
         return True
     
-    if checkForDraw:
-        messagebox.showinfo("Game over, DRAW!")
-        root.quit
+    if checkForDraw():
+        messagebox.showinfo("Game over", "DRAW!")
+        root.quit()
         return True
     
     return False
+
+def minMax(isMaximizing):
+    if checkForWinner(ai):
+        return 1
+    
+    if checkForWinner(player):
+        return -1
+    
+    if checkForDraw():
+        return 0
+    
+    if isMaximizing:
+        bestScore = -1000
+        for r in range(3):
+            for c in range(3):
+                if board[r][c] == "":
+                    board[r][c] = ai
+                    score = minMax(False)
+                    board[r][c] = ""
+                    bestScore = max(bestScore, score)
+        return bestScore
+
+    else:
+        bestScore = 1000
+        for r in range(3):
+            for c in range(3):
+                if board[r][c] == "":
+                    board[r][c] = player
+                    score = minMax(True)
+                    board[r][c] = ""
+                    bestScore = min(bestScore, score)
+        return bestScore
+    
+
+def bestMove():
+    bestScore = -1000
+    move = None
+    for r in range(3):
+        for c in range(3):
+            if board[r][c] == "":
+                board[r][c] = ai
+                score = minMax(False)
+                board[r][c] = ""
+                if score > bestScore:
+                    bestScore = score
+                    move = (r, c)
+
+    if move:
+        makeMove(move[0], move[1], ai)
+
 
 def onClick(r,c):
     print(f"Clicked: row {r + 1} / column {c + 1}")
@@ -65,6 +115,8 @@ def onClick(r,c):
         return
     
     gameOver = makeMove(r, c, player)
+    if not gameOver:
+        bestMove()
 
 
 for i in range(3):
